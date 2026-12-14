@@ -1,0 +1,362 @@
+{% extends 'navbar.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+
+        .card {
+            background: white;
+        }
+
+        textarea:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+        .btn-light {
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .bold-text {
+                font-weight: bold;
+            }
+        .italic-text{
+            font-style: italic;
+        }
+
+    </style>    
+</head>
+<body>
+    {% block contents %}
+    {%if message%}
+    <script>
+      window.onload = function() {
+                alert("{{ message|escapejs }}");
+                };
+    </script>
+    {%endif%}
+    {%if request.session.username %}
+  
+<div class="container mt-4">
+          
+    <div class="card shadow-sm p-3"
+         style="max-width:100%; margin:auto; border-radius:12px;">
+
+              <!-- User Profile -->
+            <div class="d-flex align-items-center mb-3">
+
+                {% if user.pimg %}
+                    <img src="{{ user.pimg.url }}"
+                         width="45" height="45"
+                         style="border-radius:50%; object-fit:cover;">
+                {% else %}
+                    <i class="bi bi-person-circle fs-1"></i>
+                {% endif %}
+
+                <strong class="ms-2">
+                    {{ user.name }}
+                </strong>
+
+            </div>
+
+        <h5 class="text-center">Create Post</h5>
+
+        <hr>
+
+        <form method="POST"
+              action="{% url 'addpost' %}"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+
+
+            <!-- Post Text -->
+            <!-- <textarea name="caption" id="editor"
+                class="form-control border-0"
+                placeholder="What's on your mind?"
+                rows="4" 
+                style="font-size:20px; resize:none;"
+                required></textarea>
+ -->
+            <!-- Image Preview -->
+            <!-- <div id="textareapreview"></div> -->
+
+            <div class="toolbar">
+    <button type="button" onclick="formatText('bold')">
+        <b>B</b>
+    </button>
+
+    <button type="button" onclick="formatText('italic')">
+        <i>I</i>
+    </button>
+
+    <button type="button" onclick="formatText('underline')">
+        <u>U</u>
+    </button>
+
+    <button type="button" onclick="formatText('foreColor', '#ff0000')">
+    <span style="color:red;">A</span>
+        </button>
+
+        <button type="button" onclick="formatText('foreColor', '#0000ff')">
+            <span style="color:blue;">A</span>
+        </button>
+
+        <button type="button" onclick="formatText('foreColor', '#008000')">
+            <span style="color:green;">A</span>
+        </button>
+
+        <div id="editor"
+            contenteditable="true"
+            class="form-control"
+            style="min-height:150px;">
+        </div>
+
+        <input type="hidden" name="caption" id="caption">
+         <input type="file"
+       name="postimage"
+       id="postimage"
+       accept="image/*">
+
+        <div id="textareapreview"></div>     
+              
+                 <button type="submit"
+                        class="btn btn-primary px-4">
+                    Post
+                </button> 
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+    
+
+<div class="container mt-4">
+{% for post in posts %}
+<div class="card p-3 mb-3" >
+    <div class="d-flex align-items-center">
+
+    {% if post.user.pimg %}
+        <img src="{{ post.user.pimg.url }}"
+             width="45"
+             height="45"
+             style="border-radius:50%; object-fit:cover;">
+    {% else %}
+        <i class="bi bi-person-circle fs-1"></i>
+    {% endif %}
+
+    <h5 class="ms-2 mb-0">
+        {{ post.user.name }}
+    </h5>
+
+  </div>
+    <p>{{ post.caption|safe }}</p>
+
+    {% if post.image %}
+        <img src="{{ post.image.url }}"
+             width="300px">
+    {% endif %}
+
+    <small>{{ post.created_at }}</small>
+     <form method="POST" action="{% url 'like_post' post.id %}">
+            {% csrf_token %}
+
+            <button type="submit" style="width: 50%; height: 30px; background-color: bisque;" >
+                👍 Like
+            </button>
+
+            <span>{{ post.total_likes }} Likes</span>
+    </form>
+<hr>
+
+        <!-- Comment form -->
+        <form method="POST"
+              action="{% url 'add_comment' post.id %}">
+
+            {% csrf_token %}
+
+            <input type="text"
+                   name="statement"
+                   class="form-control"
+                   placeholder="Write a comment..."
+                   required>
+
+            <button type="submit" class="btn btn-success mt-2">
+                Comment
+            </button>
+        </form>
+
+        <hr>
+
+        <!-- Display comments -->
+        {% for comment in post.comments.all %}
+
+            <div class="mb-2">
+                <strong>{{ comment.user.name }}</strong>
+
+                <p>{{ comment.statement }}</p>
+            </div>
+            <hr>
+        {% empty %}
+
+            <p>No comments yet.</p>
+
+        {% endfor %}
+
+    </div>
+    
+    
+    
+{% endfor %}
+
+</div>
+
+        <!-- </div>
+      </div> -->
+    {%else%}
+
+    <div class="container-fluid"  >
+        <section>
+          <div class="container-fluid h-custom">
+            <div class="row d-flex justify-content-center align-items-center h-100">
+      <div class="col-md-9 col-lg-6 col-xl-5">
+        <img src="https://mdbcdn.b-cdn.net/img/Photos/new-templates/bootstrap-login-form/draw2.webp"
+          class="img-fluid" alt="Sample image">
+      </div>
+      <div class="col-md-8 col-lg-6 col-xl-4 offset-xl-1">
+        <form action="{% url 'signinpage' %}" method="POST">
+          {% csrf_token %}
+          <div class="d-flex flex-row align-items-center justify-content-center justify-content-lg-start">
+            <p class="lead fw-normal mb-0 me-3 text-primary fw-bold fs-2">Sign in Here..</p>
+            
+          </div>
+
+
+          <!-- Email input -->
+          <div data-mdb-input-init class="form-outline mb-4">
+            <input type="email" name="email" id="form3Example3" class="form-control form-control-lg"
+              placeholder="Enter a valid email address" />
+            <label class="form-label" for="form3Example3">Email address</label>
+          </div>
+
+          <!-- Password input -->
+          <div data-mdb-input-init class="form-outline mb-3">
+            <input type="password" name="password" id="form3Example4" class="form-control form-control-lg"
+              placeholder="Enter password" />
+            <label class="form-label" for="form3Example4">Password</label>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <!-- Checkbox -->
+            <div class="form-check mb-0">
+              <input class="form-check-input me-2" type="checkbox" value="" id="form2Example3" />
+              <label class="form-check-label" for="form2Example3">
+                Remember me
+              </label>
+            </div>
+            <a href="#!" class="text-body">Forgot password?</a>
+          </div>
+
+          <div class="text-center text-lg-start mt-4 pt-2">
+            <input  type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-primary btn-lg"
+              style="padding-left: 2.5rem; padding-right: 2.5rem;" value="Login">
+            <p class="small fw-bold mt-2 pt-1 mb-0">Don't have an account? <a href="{% url 'registration' %}"
+                class="link-danger">Register</a></p>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div
+    class="d-flex flex-column flex-md-row text-center text-md-start justify-content-between py-4 px-4 px-xl-5 bg-primary">
+    <!-- Copyright -->
+    <div class="text-white mb-3 mb-md-0">
+       All rights reserved.
+    </div>
+    <!-- Copyright -->
+
+    
+    </div>
+    </section>
+    {%endif %}
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    let input = document.getElementById("postimage");
+
+    let preview = document.getElementById("textareapreview");
+
+    input.addEventListener("change", function() {
+
+        alert("Image selected!");
+
+        let file = input.files[0];
+
+        if (file) {
+
+            let reader = new FileReader();
+
+            reader.onload = function(e) {
+
+                preview.innerHTML = `
+                    <img src="${e.target.result}"
+                    width="100%"
+                    style="max-height:300px; object-fit:contain;">
+                `;
+
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+    });
+
+});
+
+
+    // Format String
+function formatText(command) {
+    document.getElementById("editor").focus();
+
+    document.execCommand(command, false, null);
+}
+
+document.querySelector("form").addEventListener("submit", function() {
+
+    let content = document.getElementById("editor").innerHTML;
+
+    document.getElementById("caption").value = content;
+
+});
+
+
+function formatText(command, value = null) {
+    editor.focus();
+
+    document.execCommand(command, false, value);
+}
+    </script>
+
+
+
+    {% endblock %}
+
+    
+</body>
+</html>

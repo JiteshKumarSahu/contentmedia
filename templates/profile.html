@@ -1,0 +1,95 @@
+{% extends 'navbar.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+    
+</head>
+<body>
+    {% block contents %}
+    {%if message%}
+    <script>
+      window.onload = function() {
+                alert("{{ message|escapejs }}");
+                };
+    </script>
+    {%endif%}
+        <div class="container">
+            <div class="card">
+                <form action="{% url 'profileimageupdate' %}" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="card-body">
+                        <table style="width: 100%; border: 0.5px inset lightgray; height: 300px;">
+                            <tr style="text-align: center;">
+                                {% if user.pimg %}
+                                <td><img src="{{user.pimg.url}}"
+                                        style="padding: 10px; border: 1px outset lightgrey; border-radius: 20px;" height="100px"
+                                        width="20%"></td>
+                                {% else %}
+                                <td><i class="bi bi-person-circle" style="font-size: 70px;"></i></td>
+                                {% endif %}
+                            </tr>
+                            <tr>
+                                <td>Update Profile Image : <input type="file" name="userpimg" accept="image/*"></td>
+            
+                                <td colspan="2"><input type="submit" value="Update Image"></td>
+                            </tr>
+                        </table>
+            
+                    </div>
+                </form>
+            </div>
+                 <div class="card">
+                    <form action="{% url 'profileupdate' %}" method="POST">
+                        {% csrf_token %}
+                    <div class="card-body">
+                        
+                        <table style="width: 80%; margin:10%; font-size: 1.5vw; border: 0.5px inset lightgray; height: 700px;">
+                            <th>
+                                <td colspan="2"><h2>User Profile Detail....</h2></td>
+                            </th>  
+                            <tr>
+                                <td>User Name :</td>
+                                <td><input type="text" name="username" value="{{user.name}}"></td>
+                            </tr>
+                            <tr>
+                                <td>User Email :</td>
+                                <td><input type="text" name="usermail" value="{{user.email}}"></td>
+                            </tr>
+                            <tr>
+                                <td>User DOB :</td>
+                                <td><input type="date" name="userdob" value="{{ user.dob|date:'Y-m-d' }}"></td>
+                            </tr>
+                            <tr>
+                                <td>User Number :</td>
+                                <td><input type="text" name="usernumber" value="{{user.phone}}"></td>
+                            </tr>
+                            <tr>
+                                <td>User Address :</td>
+                                <td><input type="text" name="useraddress" value="{{user.address}}"></td>
+                            </tr>
+                            <tr>
+                                <td>User City :</td>
+                                <td><input type="text" name="usercity" value="{{user.city}}"></td>
+                            </tr>
+                            <tr>
+                                <td>User About :</td>
+                                <td><input type="text" name="userabout" value="{{user.about}}"></td>
+                            </tr>
+                            <tr>
+                                <td><input style="width: 80%; height: 50px; background-color: yellowgreen; border-radius: 30px;" type="submit"  value="Update"></td>
+                                <td><input style="width: 40%; height: 50px; background-color: moccasin; border-radius: 30px;" type="reset" name="reset"></td>
+                            </tr>
+                        </table>
+                        
+                        
+                    </div>
+                    </form>
+                </div>
+            
+        </div>
+    {% endblock %}
+</body>
+</html>
